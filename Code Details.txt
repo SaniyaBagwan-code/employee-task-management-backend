@@ -1,0 +1,734 @@
+
+							Employee Task Management System
+-------------------------------------------------------------------------------------------------------------------------
+Phase :1 
+
+1)Backend Development
+2)MongoDB Connection
+3)Employee Model
+4)Create API
+5)Read API
+6)Update API
+7)Delete API
+------------------------------------------------------------------------------------------------------------------------
+1.const express = require("express");
+2.const mongoose = require("mongoose");
+3.const cors = require("cors");
+4.const Employee = require("./models/Employee"); //ye line employee.js file ko target krne banai gai hai 
+
+5.const app = express();
+
+6.app.use(cors());
+7.app.use(express.json());
+
+
+            //CODE 1 //Root Route(/)//
+8.app.get("/",(req,res) => {
+9.   res.send("Employee Task Management System Running");
+10.});
+
+
+//mongoDB connected code
+91.mongoose
+92.    .connect("mongodb://localhost:27017/employeeDB")
+93.    .then(() => 
+94.    console.log("mongoDB Connected"))
+95.   .catch((err) => 
+96.    console.log(err));
+    
+97.    const PORT = 5000;
+
+98.    app.listen(PORT , () => {
+99.        console.log(`server running on port ${PORT}`);
+100.    });
+
+
+OUTPUT :i) vs terminal output
+	 PS C:\Users\Admin\employee-task-system> node server.js
+		server running on port 5000
+		mongoDB Connected
+	
+	ii)browser output
+	URL --> according to our code ==> http://localhost:5000 (this URL paste in any browser show the following message)
+	message--> Employee Task Management System Running
+
+
+		 //CODE 2//add employee API(POST) //
+
+//add employee API
+//ye  code employee.js file ke bad banaya gaya hai
+11. app.post("/add-employee", async (req, res) => {
+12.    try{
+13.        const employee = new Employee({
+14.            name : req.body.name,
+15.            email : req.body.email,
+16.            department : req.body.department
+17.        });
+18.        await employee.save();
+19.        res.status(201).json({
+20.            message : "Employee Added Successfully", employee
+21.        });
+22.    }
+23.    catch(error){
+24.        res.status(500).json({
+25.            message : error.message
+26.        });
+27.    }
+28.
+29.});
+
+
+//mongoDB connected code
+91.mongoose
+92.    .connect("mongodb://localhost:27017/employeeDB")
+93.    .then(() => 
+94.    console.log("mongoDB Connected"))
+95.   .catch((err) => 
+96.    console.log(err));
+    
+97.    const PORT = 5000;
+
+98.    app.listen(PORT , () => {
+99.        console.log(`server running on port ${PORT}`);
+100.    });
+
+
+OUPUT:  i) vs terminal output
+	 PS C:\Users\Admin\employee-task-system> node server.js
+		server running on port 5000
+		mongoDB Connected
+	ii)THUNDER CLIENT output
+	 URL-->http://localhost:5000/add-employee
+	 method --> POST
+	 Body-->JSON-->{
+  			"name" : "Latif",
+	 	        "email" : "latif@gmail.com",
+                        "department" : "IT"
+                       }
+	Send-->response--> status:201 creted size:193 bytes time:151s
+
+	{
+  	   "message": "Employee Added Successfully",
+  	   "employee": {
+ 	   "name": "Latif",
+ 	   "email": "latif@gmail.com",
+ 	   "department": "IT",
+ 	   "_id": "6a3cdb27aa17e2d2e60dfd80",
+	    "createdAt": "2026-06-25T07:39:19.724Z",
+	    "__v": 0
+	   }
+	}
+	iii)mongoDB Compass open output
+		*localhost:27017 connected
+		*employeeDB-->(database/collection)
+			employees-->(employees table--> click kro to jitne empolyee add kiye unki list dikhti hai)
+	
+
+		 //CODE 3 //view employee(GET)//
+
+//ab hum ek Api bana hai jo database ke saree employees dikhayegi
+31.app.get("/employees", async (req,res) => {
+32.    console.log("Employees API Called");
+33.    try {
+34.        const employees = await Employee.find();
+35.        res.status(200).json(employees);
+36.    } catch (error) {
+37.        res.status(500).json({
+38.            message: error.message
+39.        });
+        
+40.    }
+    
+41. });
+
+//mongoDB connected code
+91.mongoose
+92.    .connect("mongodb://localhost:27017/employeeDB")
+93.    .then(() => 
+94.    console.log("mongoDB Connected"))
+95.   .catch((err) => 
+96.    console.log(err));
+    
+97.    const PORT = 5000;
+
+98.    app.listen(PORT , () => {
+99.        console.log(`server running on port ${PORT}`);
+100.    });
+
+OUPUT:  i) vs terminal output
+	 PS C:\Users\Admin\employee-task-system> node server.js
+		server running on port 5000
+		mongoDB Connected
+		Employees API Called
+
+	ii)THUNDER CLIENT output
+	 URL-->http://localhost:5000/employees
+	 method --> GET
+Send-->response--> status:200 creted size:301 bytes time:151s
+[
+  {
+    "_id": "6a3b94be6fe4754308af09b9",
+    "name": "Saniya Updated",
+    "email": "saniya@gmail.com",
+    "department": "Management",
+    "createdAt": "2026-06-24T08:26:38.306Z",
+    "__v": 0
+  },
+  {
+    "_id": "6a3cdb27aa17e2d2e60dfd80",
+    "name": "Latif",
+    "email": "latif@gmail.com",
+    "department": "IT",
+    "createdAt": "2026-06-25T07:39:19.724Z",
+    "__v": 0
+  }
+]
+
+		//CODE 4//Delete Employee(DELETE)//
+//Delete Employee Api banate hai 
+41.app.delete("/delete-employee/:id", async (req,res) => {
+42.    try {
+43.        await Employee.findByIdAndDelete(req.params.id);
+44.        res.status(200).json({
+45.            message : "Employee Deleted Successfully"
+46.        });
+47.    } catch (error) {
+48.        res.status(500).json({
+49.            message: error.message
+50.        });
+        
+51.    }
+    
+52.});
+//mongoDB connected code
+91.mongoose
+92.    .connect("mongodb://localhost:27017/employeeDB")
+93.    .then(() => 
+94.    console.log("mongoDB Connected"))
+95.   .catch((err) => 
+96.    console.log(err));
+    
+97.    const PORT = 5000;
+
+98.    app.listen(PORT , () => {
+99.        console.log(`server running on port ${PORT}`);
+100.    });
+
+
+OUPUT:  i) vs terminal output
+	 PS C:\Users\Admin\employee-task-system> node server.js
+		server running on port 5000
+		mongoDB Connected
+	ii)GET API se ID copy kro(jis employee delete krna us ka id copy kro e.g-->6a3cdb27aa17e2d2e60dfd80)
+	iii)THUNDER CLIENT output
+	 URL-->http://localhost:5000/delete-employee/6a3b94be6fe4754308af09b9
+	 method --> DELETE
+
+Send-->response--> status:200 creted size:301 bytes time:151s
+{
+  "message": "Employee Deleted Successfully"
+}
+
+MOngoDB se data delete hu gaya.
+
+
+		//CODE 4//Update Employee(PUT)//
+//Update Employee API banaya hai
+51.app.put("/update-employee/:id", async (req, res) => {
+52.    try {
+53.        const employee = await Employee.findByIdAndUpdate(req.params.id,
+54.            {
+55.                name : req.body.name,
+56.                email : req.body.email,
+57.                department : req.body.department
+58.            },
+59.            {new : true}
+60.        );
+61.        res.status(200).json({
+62.            message : "Employee Updated Successfully", employee
+63.        });
+64.    } catch (error) {
+65.        res.status(500).json({
+66.            message : error.message
+67.        });
+68.    }
+69.  });
+
+//mongoDB connected code
+91.mongoose
+92.    .connect("mongodb://localhost:27017/employeeDB")
+93.    .then(() => 
+94.    console.log("mongoDB Connected"))
+95.   .catch((err) => 
+96.    console.log(err));
+    
+97.    const PORT = 5000;
+
+98.    app.listen(PORT , () => {
+99.        console.log(`server running on port ${PORT}`);
+100.    });
+
+
+OUPUT:  i) vs terminal output
+	 PS C:\Users\Admin\employee-task-system> node server.js
+		server running on port 5000
+		mongoDB Connected
+	ii)THUNDER CLIENT output
+
+	GET mai jo Employee the uska Id phele copy kiya fir paste kiya id=6a3cdb27aa17e2d2e60dfd80
+	 URL-->http://localhost:5000/update-employee/6a3cdb27aa17e2d2e60dfd80
+	 method --> PUT
+	 Body-->JSON-->{
+  			"name" : "Latif Punekar",
+	 	        "email" : "latif@gmail.com",
+                        "department" : "management"
+                       }
+Note: koi employee apne delete kiya or uski ID update krna hai to empty dikhayega[]
+Send-->response--> status:200 creted size:381 bytes time:161s
+{
+  "message": "Employee Updated Successfully",
+  "employee": {
+    "_id": "6a3cdb27aa17e2d2e60dfd80",
+    "name": "Latif Punekar",
+    "email": "latif@gmail.com",
+    "department": "management",
+    "createdAt": "2026-06-25T07:39:19.724Z",
+    "__v": 0
+  }
+}
+
+MangoDB mai check krne per employee UpDate mil jayega
+
+
+
+Q-->Tumne Kya Achieve Kiya?
+   -->Tumne apna pehla proper backend CRUD project bana liya:
+	Express.js Server
+	MongoDB Database
+	Mongoose Model
+	CRUD Operations
+	Create
+	Read
+	Update
+	Delete
+	API Testing (Thunder Client)
+	Ye sab Full Stack Developer ke liye fundamental skills hain.
+
+Q-->Interview Me Kaise Bologi?
+"I built an Employee Task Management System backend using Node.js, Express.js, MongoDB and Mongoose. I implemented complete CRUD operations and tested APIs using Thunder Client."
+
+
+
+
+Phase 2
+
+import { useEffect, useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [employees, setEmployees] = useState([]);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [department, setDepartment] = useState("");
+  const [editId, setEditId] = useState(null);
+
+  useEffect(() => {
+    axios.get("http://localhost:5000/employees")
+      .then((res) => {
+        setEmployees(res.data);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, []);
+
+  const addEmployee = async () => {
+  try {
+       await axios.post(
+      "http://localhost:5000/add-employee",
+      {
+        name,
+        email,
+        department,
+      }
+    );
+    const response = await axios.get(
+      "http://localhost:5000/employees"
+    );
+
+    setEmployees(response.data);
+
+    alert("Employee Added Successfully");
+
+    setName("");
+    setEmail("");
+    setDepartment("");
+
+  } catch (error) {
+    console.log(error);
+    alert("Error Adding Employee");
+  }
+  };
+
+  const deleteEmployee = async (id) => {
+  try {
+    await axios.delete(
+      `http://localhost:5000/delete-employee/${id}`
+    );
+
+    const response = await axios.get(
+      "http://localhost:5000/employees"
+    );
+
+    setEmployees(response.data);
+
+    alert("Employee Deleted Successfully");
+
+  } catch (error) {
+    console.log(error);
+    alert("Error Deleting Employee");
+  }
+  };
+
+  const editEmployee = (emp) => {
+  setEditId(emp._id);
+  setName(emp.name);
+  setEmail(emp.email);
+  setDepartment(emp.department);
+  };
+
+  const updateEmployee = async () => {
+  try {
+    await axios.put(
+      `http://localhost:5000/update-employee/${editId}`,
+      {
+        name,
+        email,
+        department,
+      }
+    );
+
+    const response = await axios.get(
+      "http://localhost:5000/employees"
+    );
+
+    setEmployees(response.data);
+
+    alert("Employee Updated Successfully");
+
+    setName("");
+    setEmail("");
+    setDepartment("");
+    setEditId(null);
+
+  } catch (error) {
+    console.log(error);
+    alert("Error Updating Employee");
+  }
+  };
+  return (
+    <div>
+      <h1>Employee Task Management System</h1>
+    <input
+       type="text"
+       placeholder="Enter Name"
+       value={name}
+       onChange={(e) => setName(e.target.value)}
+    />
+
+      <br /><br />
+
+      <input
+         type="email"
+         placeholder="Enter Email"
+         value={email}
+         onChange={(e) => setEmail(e.target.value)}
+      />
+
+      <br /><br />
+
+      <input
+        type="text"
+        placeholder="Enter Department"
+        value={department}
+        onChange={(e) => setDepartment(e.target.value)}
+      />
+
+      <br /><br />
+
+      {editId ? (
+      <button onClick={updateEmployee}>Update Employee</button>
+        ) : (
+      <button onClick={addEmployee}> Add Employee</button>
+      )}
+
+      <hr />
+        {employees.map((emp) => (
+        <div key={emp._id}>
+          <h3>{emp.name}</h3>
+          <p>{emp.email}</p>
+          <p>{emp.department}</p>
+
+          <button onClick={() => editEmployee(emp)}>Edit</button>
+          <button onClick={() => deleteEmployee(emp._id)}>Delete</button>
+
+          <hr />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+=============================================================================================================================================
+
+	Phase 2 
+1)React Frontend Integration
+2)React Setup
+3)Axios Install
+4)Employee List Display
+5)Add Employee Form
+6)Delete Button
+7)Edit Button
+8)Update Feature
+9)Frontend ↔️ Backend Connection
+
+----------------------------------------------------------------------------------------------------------------------------------------------
+
+phele hum ko backend & frontend connect krna hai 
+i)backend wala folder open krnge jis mai server.js file hai us ka terminal open krnge.
+ii)fir VS mai left side mai file ke ander new window hai open krnge VS ek or window open hugi 
+iii)fir us mai cilent folder open krnge or new terminal bhi use mai open krnge.
+iv)fir code likha
+
+		//code 1//common code//
+
+
+1)import { useEffect, useState } from "react";
+2)import axios from "axios";
+
+3)function App() {
+4)  const [employees, setEmployees] = useState([]);
+5)  const [name, setName] = useState("");
+6)  const [email, setEmail] = useState("");
+7)  const [department, setDepartment] = useState("");
+8)  const [editId, setEditId] = useState(null);
+
+9)  useEffect(() => {
+10)    axios.get("http://localhost:5000/employees")
+11)      .then((res) => {
+12)        setEmployees(res.data);
+13)      })
+14)      .catch((err) => {
+15)        console.log(err);
+16)      });
+17)  }, []);
+---------------------------------------------------------------------------------------
+
+		//code 2//Add employee//
+
+
+18)  const addEmployee = async () => {
+19)  try {
+20)       await axios.post(
+21)      "http://localhost:5000/add-employee",
+22)      {
+23)        name,
+24)        email,
+25)        department,
+26)      }
+27)    );
+28)    const response = await axios.get(
+29)      "http://localhost:5000/employees"
+30)    );
+
+31)    setEmployees(response.data);
+
+32)    alert("Employee Added Successfully");
+
+33)    setName("");
+34)    setEmail("");
+35)    setDepartment("");
+
+36)  } catch (error) {
+37)    console.log(error);
+38)    alert("Error Adding Employee");
+39)  }
+40)  };
+
+---------------------------------------------------------------------------------------
+
+		//code 3//delete employee//
+
+
+41)  const deleteEmployee = async (id) => {
+42)  try {
+43)    await axios.delete(
+44)      `http://localhost:5000/delete-employee/${id}`
+45)    );
+
+    const response = await axios.get(
+      "http://localhost:5000/employees"
+    );
+
+    setEmployees(response.data);
+
+    alert("Employee Deleted Successfully");
+
+  } catch (error) {
+    console.log(error);
+    alert("Error Deleting Employee");
+  }
+  };
+---------------------------------------------------------------------------------------
+
+		//code 4//edit employee//
+
+  const editEmployee = (emp) => {
+  setEditId(emp._id);
+  setName(emp.name);
+  setEmail(emp.email);
+  setDepartment(emp.department);
+  };
+
+  const updateEmployee = async () => {
+  try {
+    await axios.put(
+      `http://localhost:5000/update-employee/${editId}`,
+      {
+        name,
+        email,
+        department,
+      }
+    );
+
+    const response = await axios.get(
+      "http://localhost:5000/employees"
+    );
+
+    setEmployees(response.data);
+
+    alert("Employee Updated Successfully");
+
+    setName("");
+    setEmail("");
+    setDepartment("");
+    setEditId(null);
+
+  } catch (error) {
+    console.log(error);
+    alert("Error Updating Employee");
+  }
+  };
+  return (
+    <div>
+      <h1>Employee Task Management System</h1>
+    <input
+       type="text"
+       placeholder="Enter Name"
+       value={name}
+       onChange={(e) => setName(e.target.value)}
+    />
+
+      <br /><br />
+
+      <input
+         type="email"
+         placeholder="Enter Email"
+         value={email}
+         onChange={(e) => setEmail(e.target.value)}
+      />
+
+      <br /><br />
+
+      <input
+        type="text"
+        placeholder="Enter Department"
+        value={department}
+        onChange={(e) => setDepartment(e.target.value)}
+      />
+
+      <br /><br />
+
+      {editId ? (
+      <button onClick={updateEmployee}>Update Employee</button>
+        ) : (
+      <button onClick={addEmployee}> Add Employee</button>
+      )}
+
+      <hr />
+        {employees.map((emp) => (
+        <div key={emp._id}>
+          <h3>{emp.name}</h3>
+          <p>{emp.email}</p>
+          <p>{emp.department}</p>
+
+          <button onClick={() => editEmployee(emp)}>Edit</button>
+          <button onClick={() => deleteEmployee(emp._id)}>Delete</button>
+
+          <hr />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+
+=======================================================================================================================
+
+Phase 2 
+OUTPUT==> (React Frontend) chalane ke liye tumhe client folder ke terminal me ye command deni hoti hai:
+	Terminal command==> npm start (Complete Project Run Karne Ke Liye)
+1. Backend (Employee Task Management System folder)
+	Terminal: node server.js
+Output:
+	Server Running on Port 5000
+	MongoDB Connected
+
+2. Frontend (client folder)
+	Dusra terminal: npm start
+Output:
+	Compiled successfully!
+	Browser automatically open ho jayega:
+	http://localhost:3000
+NOTE:==> Yaad Rakhna
+	Project chalane ke liye 2 terminals chahiye:
+	Folder   			        Command
+        Backend(server.js)           		node server.js
+	Frontend[Client (React)]		npm start
+===========================================================================================================================
+BROWSER OUTPUT
+
+Employee Task Management System
+
+Enter Name
+
+
+Enter Email
+
+
+Enter Department
+
+
+Add Employee==> button
+--------------------------------------------------------
+Latif Punekar
+latif@gmail.com
+management
+
+Edit==>button     Delete==>button  
+--------------------------------------------------------------
+RAB
+rab@gmail.com
+HR
+
+Edit==>button     Delete==>button
+----------------------------------------------------------------
+Saniya
+saniya@gmail.com
+HR
+
+Edit==>button     Delete==>button
+
+==========================================================================================================================================================
